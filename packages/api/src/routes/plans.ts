@@ -43,6 +43,16 @@ plansRouter.post("/", requireWriteAuth, async (c) => {
   if (typeof body.period_days !== "number" || body.period_days < 1) {
     return c.json({ error: "period_days must be a positive integer" }, 400);
   }
+  if (typeof body.amount_raw !== "string" || !/^\d+$/.test(body.amount_raw) || BigInt(body.amount_raw) <= 0n) {
+    return c.json({ error: "amount_raw must be a positive integer string in raw token units" }, 400);
+  }
+  if (
+    typeof body.token_decimals !== "number" ||
+    !Number.isInteger(body.token_decimals) ||
+    body.token_decimals < 0
+  ) {
+    return c.json({ error: "token_decimals must be a non-negative integer" }, 400);
+  }
 
   const plan = createPlan({
     merchant_address: body.merchant_address.toLowerCase(),
